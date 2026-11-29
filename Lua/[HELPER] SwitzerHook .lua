@@ -36,6 +36,7 @@ local SCOPED_WEAPONS = {
     [38] = true, -- SCAR-20
     [40] = true  -- SSG 08
 }
+local ZEUS_WEAPON_ID = 31
 
 local xview = client.GetConVar("viewmodel_offset_x")
 local yview = client.GetConVar("viewmodel_offset_y")
@@ -90,13 +91,23 @@ ui.gen_items = {
 }
 
 -- Aimbot/Indicators
-v.anti_vac = gui.Checkbox(ui.root, "check_antispread_state", "Auto Anti-Spread State", false)
+v.anti_vac = gui.Checkbox(ui.root, "check_antispread_state", "Safe No Spread", false)
 v.anti_vac:SetDescription("Prevent VAC Detect, have fun.")
-v.aw = gui.Checkbox(ui.root, "ap_toggler", "Through Wall", false)
-v.smk = gui.Checkbox(ui.root, "smk_toggler", "Through Smoke", false)
-v.reactiontime = gui.Slider(ui.root, "DLY_TGR_SLIDER", "Trigger Reaction Time", 0, 0, 500, 5)
 
-v.ind_box = gui.Multibox(ui.root, "Choose your indicators")
+v.zeus_rbot = gui.Checkbox(ui.root, "zeus_rbot_toggle", "Rage on Zeus", false)
+v.zeus_rbot:SetDescription("Enable Rage Bot only with Knife and Zeus.")
+
+v.aw = gui.Checkbox(ui.root, "ap_toggler", "Through Wall", false)
+v.aw:SetDescription("Shoot enemies through walls (Legit & Trigger).")
+
+v.smk = gui.Checkbox(ui.root, "smk_toggler", "Through Smoke", false)
+v.smk:SetDescription("Target enemies even through smoke.")
+
+v.reactiontime = gui.Slider(ui.root, "DLY_TGR_SLIDER", "Trigger Reaction Time", 0, 0, 500, 5)
+v.reactiontime:SetDescription("Delay before the triggerbot fires (ms).")
+
+v.ind_box = gui.Multibox(ui.root, "Indicators")
+v.ind_box:SetDescription("Pick which active features show on your screen.")
 v.ind_reactiontime = gui.Checkbox(v.ind_box, "deft_dly_trg", "Trigger Reaction Time", false)
 v.ind_reactiontime_c = gui.ColorPicker(v.ind_reactiontime, "deft_dly_trg_clr", "Color", 255, 255, 255, 255)
 v.ind_smk = gui.Checkbox(v.ind_box, "deft_smk", "Through Smoke", false)
@@ -105,22 +116,36 @@ v.ind_aw = gui.Checkbox(v.ind_box, "deft_ap", "Through Wall", false)
 v.ind_aw_c = gui.ColorPicker(v.ind_aw, "deft_ap_clr", "Color", 150, 200, 60, 255)
 
 -- Miscellaneous
-v.auto_dc = gui.Checkbox(ui.root, "check_disconnect", "Auto-Disconnect Match", false)
-v.auto_dc:SetDescription("Automatically disconnect at the end of matches.")
+v.auto_dc = gui.Checkbox(ui.root, "check_disconnect", "Auto Disconnect", false)
+v.auto_dc:SetDescription("Leave the match automatically once it ends.")
 
 v.mark_dev = gui.Checkbox(ui.root, "mark_switzer_dev", "Watermark", true)
-v.wt_mode = gui.Combobox(ui.root, "water_mode_sw", "Watermark UI", "Old", "Modern")
+v.mark_dev:SetDescription("Display the SwitzerHook watermark on your HUD.")
+
+v.wt_mode = gui.Combobox(ui.root, "water_mode_sw", "Watermark Style", "Old", "Modern")
+v.wt_mode:SetDescription("Switch between classic and modern watermark styles.")
+
 v.wt_pos = gui.Combobox(ui.root, "mark_switzer", "Watermark Position", "Left", "Right")
+v.wt_pos:SetDescription("Choose which corner to place the watermark.")
 v.wt_clr = gui.ColorPicker(v.wt_pos, "COLOR_SWT", "Watermark Color", 155, 155, 155, 255)
 v.wt_bg = gui.ColorPicker(v.wt_pos, "COLOR_SWTBG", "Watermark BG Color", 45, 45, 55, 255)
-v.wt_opt = gui.Multibox(ui.root, "Watermark customization.")
+
+v.wt_opt = gui.Multibox(ui.root, "Watermark Info")
+v.wt_opt:SetDescription("Choose what details appear on the watermark.")
 v.wt_uid = gui.Checkbox(v.wt_opt, "mark_switzer_uid", "Uid", true)
 v.wt_build = gui.Checkbox(v.wt_opt, "mark_switzer_build", "Build", true)
 
 v.view = gui.Checkbox(ui.root, "VIEW_CUSTOM", "Custom Viewmodel", false)
+v.view:SetDescription("Override your weapon position on screen.")
+
 v.vx = gui.Slider(ui.root, "VIEWX_SLIDER", "Viewmodel Offset X", xview, -2, 2.5, 0.1)
+v.vx:SetDescription("Move weapon left or right.")
+
 v.vy = gui.Slider(ui.root, "VIEWY_SLIDER", "Viewmodel Offset Y", yview, -2, 2, 0.1)
+v.vy:SetDescription("Move weapon forward or backward.")
+
 v.vz = gui.Slider(ui.root, "VIEWZ_SLIDER", "Viewmodel Offset Z", zview, -2, 2, 0.1)
+v.vz:SetDescription("Move weapon up or down.")
 
 local is_admin = user.title == "Administrator"
 if not is_admin then
@@ -158,6 +183,7 @@ callbacks.Register("Draw", "Switzer_Draw", function()
         end
 
         v.anti_vac:SetInvisible(not is_aim)
+        v.zeus_rbot:SetInvisible(not is_aim)
         v.aw:SetInvisible(not is_aim)
         v.smk:SetInvisible(not is_aim)
         v.reactiontime:SetInvisible(not is_aim)
@@ -220,11 +246,29 @@ callbacks.Register("CreateMove", "Switzer_CreateMove", function()
     if Changed("vy", custom and v.vy:GetValue() or yview) then client.SetConVar("viewmodel_offset_y", CACHE.vy, true) end
     if Changed("vz", custom and v.vz:GetValue() or zview) then client.SetConVar("viewmodel_offset_z", CACHE.vz, true) end
 
+    local alive = lp:IsAlive()
+    local wid = alive and lp:GetWeaponID() or nil
+
+    -- Ragebot (only when rbot.master is ON)
+    if gui_get("rbot.master") and v.zeus_rbot:GetValue() then
+        local rbot_state = alive and (wid == ZEUS_WEAPON_ID)
+        if Changed("rbot_enable", rbot_state) then
+            pcall(gui_set, "rbot.enable", rbot_state)
+        end
+    else
+        CACHE.rbot_enable = nil
+    end
+
+    -- Legitbot (only when lbot.master is ON)
+    if not alive or not gui_get("lbot.master") then
+        CACHE.antispread = nil
+        return
+    end
+
     if not v.anti_vac:GetValue() then
         CACHE.antispread = nil
-    elseif lp:IsAlive() then
+    else
         local in_air = AIR_FLAGS[lp:GetFieldInt("m_fFlags")] == true
-        local wid = lp:GetWeaponID()
         local unscoped_sniper = (wid ~= nil and SCOPED_WEAPONS[wid] == true) and (lp:GetFieldInt("m_bIsScoped") ~= 1)
         local mode = (in_air or unscoped_sniper) and 0 or 1
 
@@ -232,8 +276,6 @@ callbacks.Register("CreateMove", "Switzer_CreateMove", function()
             SetWeapons(WEAPONS_ALL, "lbot.trg.weapon.%s.antispreadtype", mode)
         end
     end
-
-    if not lp:IsAlive() or not gui_get("lbot.master") then return end
 
     if Changed("aw", v.aw:GetValue()) then
         local val = CACHE.aw and 1 or 0
@@ -256,4 +298,7 @@ callbacks.Register("Unload", "Switzer_Unload", function()
     client.SetConVar("viewmodel_offset_x", xview, true)
     client.SetConVar("viewmodel_offset_y", yview, true)
     client.SetConVar("viewmodel_offset_z", zview, true)
+    if gui_get("rbot.master") then
+        pcall(gui_set, "rbot.enable", false)
+    end
 end)
