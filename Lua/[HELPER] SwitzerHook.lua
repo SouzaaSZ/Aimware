@@ -1,6 +1,6 @@
 local function CheckForUpdates()
     print("[SwitzerHook] Checking for updates from GitHub...")
-    local script_url = "https://raw.githubusercontent.com/SouzaaSZ/Aimware/refs/heads/main/Lua/%5BHELPER%5D%20SwitzerHook%20.lua"
+    local script_url = "https://raw.githubusercontent.com/SouzaaSZ/Aimware/refs/heads/main/Lua/%5BHELPER%5D%20SwitzerHook20.lua"
     local remote_code = http.Get(script_url)
 
     if remote_code and remote_code ~= "" then
