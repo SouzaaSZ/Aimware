@@ -26,281 +26,231 @@ if CheckForUpdates() then
     return 
 end
 
-local weapons_default = {"asniper", "hpistol", "lmg", "pistol", "rifle", "scout", "smg", "shotgun", "sniper", "zeus", "shared"}
-local menu_vars, switzer_vars, switzer_ui, fonts = {}, {}, {}, {}
-local xview, yview, zview = client.GetConVar("viewmodel_offset_x"), client.GetConVar("viewmodel_offset_y"), client.GetConVar("viewmodel_offset_z")
-local user_id = cheat.GetUserID()
-
 local gui_get, gui_set = gui.GetValue, gui.SetValue
-fonts.Water = draw.CreateFont("Calibri Bold", 12.5)
-
-ffi.cdef[[
-    void keybd_event(unsigned char bVk, unsigned char bScan, unsigned long dwFlags, unsigned long dwExtraInfo);
-    void mouse_event(unsigned long dwFlags, unsigned long dx, unsigned long dy, unsigned long dwData, unsigned long dwExtraInfo);
-    void* GetForegroundWindow();
-    void* FindWindowA(const char* lpClassName, const char* lpWindowName);
-]]
-
-local pressed_key = nil
-
-local MOUSE_FLAGS = {
-    [1] = {down = 0x0002, up = 0x0004, data = 0}, 
-    [2] = {down = 0x0008, up = 0x0010, data = 0}, 
-    [4] = {down = 0x0020, up = 0x0040, data = 0}, 
-    [5] = {down = 0x0080, up = 0x0100, data = 1}, 
-    [6] = {down = 0x0080, up = 0x0100, data = 2}  
+local WEAPONS_ALL = {"asniper", "hpistol", "lmg", "pistol", "rifle", "scout", "smg", "shotgun", "sniper", "zeus", "shared"}
+local WEAPONS_SPREAD = {"asniper", "hpistol", "lmg", "pistol", "rifle", "scout", "smg", "shotgun", "sniper", "shared"}
+local scoped_weapons = {
+    [9] = true,  -- AWP
+    [11] = true, -- G3SG1
+    [38] = true, -- SCAR-20
+    [40] = true  -- SSG 08
 }
 
-local function SimulateKey(key, is_pressed)
-    local mouse_btn = MOUSE_FLAGS[key]
-    if mouse_btn then
-        ffi.C.mouse_event(is_pressed and mouse_btn.down or mouse_btn.up, 0, 0, mouse_btn.data, 0)
-    else
-        ffi.C.keybd_event(key, 0, is_pressed and 0 or 0x0002, 0) 
+local xview = client.GetConVar("viewmodel_offset_x")
+local yview = client.GetConVar("viewmodel_offset_y")
+local zview = client.GetConVar("viewmodel_offset_z")
+
+local font_water = draw.CreateFont("Calibri Bold", 12.5)
+local font_ind = draw.CreateFont("Calibri Bold", 26)
+
+local uid = cheat.GetUserID()
+local user = ({
+    [354692] = {name = "Souza", register = "3/04/2021", id = "1", build = "(Beta)", title = "Administrator"}
+})[uid] or {name = cheat.GetUserName(), title = "User", register = "N/A", id = uid, build = "Live"}
+
+local CACHE, ui, v = {}, {}, {}
+
+local function Changed(key, val)
+    if CACHE[key] == val then return false end
+    CACHE[key] = val
+    return true
+end
+
+local function SetWeapons(list, fmt, val)
+    for i = 1, #list do
+        pcall(gui_set, fmt:format(list[i]), val)
     end
 end
 
-local function IsGameInForeground()
-    local active_window = ffi.C.GetForegroundWindow()
-    local cs2_window = ffi.C.FindWindowA(nil, "Counter-Strike 2")
-    return active_window ~= nil and cs2_window ~= nil and active_window == cs2_window
+local function DrawInd(sy, idx, clr, text)
+    local _, th = draw.GetTextSize(text)
+    draw.Color(clr:GetValue())
+    draw.TextShadow(26, math.floor(sy - 350 - 38 * idx + (26 - th) * 0.5), text)
+    return idx + 1
 end
 
-local CACHE = {}
+----------
 
-local function UpdateStateIfChanged(cache_key, current_value, update_func)
-    if CACHE[cache_key] ~= current_value then
-        update_func(current_value)
-        CACHE[cache_key] = current_value
+ui.root = gui.Reference("Miscellaneous", "Features")
+
+ui.sep = gui.Text(ui.root, " ")
+ui.tabs = gui.Combobox(ui.root, "TABS_SWITZER", "SwitzerHook Menu", "General", "Aimbot/Indicators", "Miscellaneous")
+
+-- General
+ui.gen_items = {
+    gui.Text(ui.root, " "),
+    gui.Text(ui.root, ("Welcome Back: %s (%s)"):format(user.name, user.title)),
+    gui.Text(ui.root, " "),
+    gui.Text(ui.root, ("Joined: %s | Update: 11/29/2026"):format(user.register)),
+    gui.Text(ui.root, " "),
+    gui.Text(ui.root, "Support: Discord.gg/AV4SNyx54y")
+}
+
+-- Aimbot/Indicators
+v.anti_vac = gui.Checkbox(ui.root, "check_antispread_state", "Auto Anti-Spread State", false)
+v.anti_vac:SetDescription("Prevent VAC Detect, have fun.")
+v.aw = gui.Checkbox(ui.root, "ap_toggler", "Through Wall", false)
+v.smk = gui.Checkbox(ui.root, "smk_toggler", "Through Smoke", false)
+v.reactiontime = gui.Slider(ui.root, "DLY_TGR_SLIDER", "Trigger Reaction Time", 0, 0, 500, 5)
+
+v.ind_box = gui.Multibox(ui.root, "Choose your indicators")
+v.ind_reactiontime = gui.Checkbox(v.ind_box, "deft_dly_trg", "Trigger Reaction Time", false)
+v.ind_reactiontime_c = gui.ColorPicker(v.ind_reactiontime, "deft_dly_trg_clr", "Color", 255, 255, 255, 255)
+v.ind_smk = gui.Checkbox(v.ind_box, "deft_smk", "Through Smoke", false)
+v.ind_smk_c = gui.ColorPicker(v.ind_smk, "deft_smk_clr", "Color", 255, 255, 255, 255)
+v.ind_aw = gui.Checkbox(v.ind_box, "deft_ap", "Through Wall", false)
+v.ind_aw_c = gui.ColorPicker(v.ind_aw, "deft_ap_clr", "Color", 150, 200, 60, 255)
+
+-- Miscellaneous
+v.mark_dev = gui.Checkbox(ui.root, "mark_switzer_dev", "Watermark", true)
+v.wt_mode = gui.Combobox(ui.root, "water_mode_sw", "Watermark UI", "Old", "Modern")
+v.wt_pos = gui.Combobox(ui.root, "mark_switzer", "Watermark Position", "Left", "Right")
+v.wt_clr = gui.ColorPicker(v.wt_pos, "COLOR_SWT", "Watermark Color", 155, 155, 155, 255)
+v.wt_bg = gui.ColorPicker(v.wt_pos, "COLOR_SWTBG", "Watermark BG Color", 45, 45, 55, 255)
+v.wt_opt = gui.Multibox(ui.root, "Watermark customization.")
+v.wt_uid = gui.Checkbox(v.wt_opt, "mark_switzer_uid", "Uid", true)
+v.wt_build = gui.Checkbox(v.wt_opt, "mark_switzer_build", "Build", true)
+
+v.view = gui.Checkbox(ui.root, "VIEW_CUSTOM", "Custom Viewmodel", false)
+v.vx = gui.Slider(ui.root, "VIEWX_SLIDER", "Viewmodel Offset X", xview, -2, 2.5, 0.1)
+v.vy = gui.Slider(ui.root, "VIEWY_SLIDER", "Viewmodel Offset Y", yview, -2, 2, 0.1)
+v.vz = gui.Slider(ui.root, "VIEWZ_SLIDER", "Viewmodel Offset Z", zview, -2, 2, 0.1)
+
+local is_admin = user.title == "Administrator"
+if not is_admin then
+    v.mark_dev:SetValue(true)
+end
+
+local wt_text = ""
+
+callbacks.Register("Draw", function()
+    local tab, dev, view = ui.tabs:GetValue(), v.mark_dev:GetValue(), v.view:GetValue()
+    if Changed("menu", tab * 4 + (dev and 2 or 0) + (view and 1 or 0)) then
+        local is_gen, is_aim, is_misc = tab == 0, tab == 1, tab == 2
+
+        for i = 1, #ui.gen_items do
+            ui.gen_items[i]:SetInvisible(not is_gen)
+        end
+
+        v.anti_vac:SetInvisible(not is_aim)
+        v.aw:SetInvisible(not is_aim)
+        v.smk:SetInvisible(not is_aim)
+        v.reactiontime:SetInvisible(not is_aim)
+        v.ind_box:SetInvisible(not is_aim)
+
+        v.mark_dev:SetInvisible(not is_misc or not is_admin)
+        v.wt_mode:SetInvisible(not is_misc or not dev)
+        v.wt_pos:SetInvisible(not is_misc or not dev)
+        v.wt_opt:SetInvisible(not is_misc or not dev)
+
+        v.view:SetInvisible(not is_misc)
+        v.vx:SetInvisible(not is_misc or not view)
+        v.vy:SetInvisible(not is_misc or not view)
+        v.vz:SetInvisible(not is_misc or not view)
+    end
+
+    local sx, sy = draw.GetScreenSize()
+
+    if dev then
+        local show_uid, show_build = v.wt_uid:GetValue(), v.wt_build:GetValue()
+        if Changed("wt_txt", (show_uid and 2 or 0) + (show_build and 1 or 0)) then
+            wt_text = "SwitzerHook | " .. user.name
+                .. (show_uid and (" | Uid: " .. user.id) or "")
+                .. (show_build and (" | " .. user.build) or "")
+        end
+
+        local modern = v.wt_mode:GetValue() == 1
+        draw.SetFont(font_water)
+        local w, h = draw.GetTextSize(wt_text)
+        local wp, hp = modern and 20 or 10, modern and 15 or 10
+        local x = v.wt_pos:GetValue() == 0 and 0 or (sx - wp - w - (modern and 3 or 12))
+        local y = sy * (modern and 0.0050 or 0.0130)
+        local rl, rr = x + (modern and 13 or 7), x + wp + w + (modern and 0 or 5)
+
+        draw.Color(v.wt_bg:GetValue())
+        draw.FilledRect(rl, y, rr, y - 5 + h + hp + (modern and 0 or 7))
+        draw.Color(255, 255, 255, 255)
+        draw.Text(x + wp * 0.5 + 6, y + hp * 0.5 - (modern and 3 or 1), wt_text)
+        draw.Color(v.wt_clr:GetValue())
+        draw.FilledRect(rl, y, rr, y + (modern and 1 or -4))
+    end
+
+    local lp = entities.GetLocalPlayer()
+    if not lp or not lp:IsAlive() or not gui_get("lbot.master") then return end
+
+    local idx = 0
+    draw.SetFont(font_ind)
+    if v.ind_aw:GetValue() and v.aw:GetValue() then idx = DrawInd(sy, idx, v.ind_aw_c, "AW") end
+    if v.ind_reactiontime:GetValue() then idx = DrawInd(sy, idx, v.ind_reactiontime_c, v.reactiontime:GetValue() .. "ms") end
+    if v.ind_smk:GetValue() and v.smk:GetValue() then idx = DrawInd(sy, idx, v.ind_smk_c, "TS") end
+end)
+
+local last_mode = nil
+
+local function set_antispread(value)
+    for i = 1, #WEAPONS_SPREAD do
+        pcall(gui.SetValue, "lbot.trg.weapon." .. WEAPONS_SPREAD[i] .. ".antispreadtype", value)
     end
 end
 
-local user_data = {
-    [354692] = { name = "Souza", register = "3/04/2021", id = "1", build = "(Beta)", title = "Administrator" }
-}
-
-local user = user_data[user_id] or {
-    name = cheat.GetUserName(), title = "User", register = "N/A", id = user_id, build = "Live"
-}
-
-switzer_ui.MENU_NEW_TAB = gui.Window("hook_switzer", "Switzer", 500, 250, 650, 500)
-switzer_ui.MENU_NEW_TAB:SetOpenKey(gui_get("adv.menukey"))
-
-switzer_ui.SWITZER_TAB_VAR = gui.Groupbox(switzer_ui.MENU_NEW_TAB, "SwitzerHook Tabs", 10, 10, 300, 100)
-switzer_ui.SWITZER_TABS = gui.Combobox(switzer_ui.SWITZER_TAB_VAR, "TABS_SWITZER", "Menu", "General", "Aimbot/Indicators", "Miscellaneous")
-
-switzer_ui.infor_lua = gui.Groupbox(switzer_ui.MENU_NEW_TAB, "Informations", 10, 85, 300, 140)
-switzer_ui.info_text = gui.Text(switzer_ui.infor_lua, "Welcome Back: " .. user.name .. "\n\nTitle: " .. user.title .. "\n\nJoined: " .. user.register .. "\n\nLast Update: 5/17/2026")
-
-switzer_ui.contact_lua = gui.Groupbox(switzer_ui.MENU_NEW_TAB, "Support", 320, 10, 310, 250)
-switzer_ui.suport_me = gui.Text(switzer_ui.contact_lua, "If you have any questions, come across a bug or\n\nexperience any issues with the script please\n\ncreate a ticket or in bug channel on\n\nDiscord.gg/AV4SNyx54y and provide a\n\ndetailed description of your problem.")
-
-switzer_ui.aim_general = gui.Groupbox(switzer_ui.MENU_NEW_TAB, "Aimbot", 320, 10, 300, 250)
-switzer_ui.SWITZER_MISC = gui.Groupbox(switzer_ui.MENU_NEW_TAB, "Hud and Customization", 320, 10, 300, 250)
-switzer_ui.SWITZER_WT = gui.Groupbox(switzer_ui.MENU_NEW_TAB, "Watermark", 10, 195, 300, 180)
-
-switzer_vars.switzer_mark_dev = gui.Checkbox(switzer_ui.SWITZER_MISC, "mark_switzer_dev", "Watermark", true)
-switzer_vars.sw_mode_water = gui.Combobox(switzer_ui.SWITZER_WT, "water_mode_sw", "Watermark UI", "Old", "Modern")
-switzer_vars.switzer_mark = gui.Combobox(switzer_ui.SWITZER_WT, "mark_switzer", "Watermark", "Left", "Right")
-switzer_vars.SWT_COLOR = gui.ColorPicker(switzer_vars.switzer_mark, "COLOR_SWT", "Watermark Color", 155, 155, 155, 255)
-switzer_vars.SWT_COLORBG = gui.ColorPicker(switzer_vars.switzer_mark, "COLOR_SWTBG", "Watermark Color", 45, 45, 55, 255)
-switzer_vars.WT_OPT = gui.Multibox(switzer_ui.SWITZER_WT, "Watermark customization.")
-switzer_vars.switzer_mark_uid = gui.Checkbox(switzer_vars.WT_OPT, "mark_switzer_uid", "Uid", true)
-switzer_vars.switzer_mark_build = gui.Checkbox(switzer_vars.WT_OPT, "mark_switzer_build", "Build", true)
-
-switzer_vars.custom_view = gui.Checkbox(switzer_ui.SWITZER_MISC, "VIEW_CUSTOM", "Custom Viewmodel", false)
-switzer_vars.SLIDER_VIEWX = gui.Slider(switzer_ui.SWITZER_MISC, "VIEWX_SLIDER", "Viewmodel Offset X", xview, -2, 2.5, 0.1)
-switzer_vars.SLIDER_VIEWY = gui.Slider(switzer_ui.SWITZER_MISC, "VIEWY_SLIDER", "Viewmodel Offset Y", yview, -2, 2, 0.1)
-switzer_vars.SLIDER_VIEWZ = gui.Slider(switzer_ui.SWITZER_MISC, "VIEWZ_SLIDER", "Viewmodel Offset Z", zview, -2, 2, 0.1)
-
-switzer_vars.aftoggler = gui.Checkbox(switzer_ui.aim_general, "af_toggler", "Automatic Fire", false)
-switzer_vars.nstoggler = gui.Checkbox(switzer_ui.aim_general, "ns_toggler", "No Spread", false)
-switzer_vars.aptoggler = gui.Checkbox(switzer_ui.aim_general, "ap_toggler", "Through Wall", false)
-switzer_vars.smktoggle = gui.Checkbox(switzer_ui.aim_general, "smk_toggler", "Through Smoke", false)
-switzer_vars.SLIDER_DLY_TGR = gui.Slider(switzer_ui.aim_general, "DLY_TGR_SLIDER", "Trigger Delay", 0, 0, 500, 5)
-
-local function SetAllWeaponsOption(option, value)
-    for i = 1, #weapons_default do
-        gui_set("lbot.weapon.vis." .. weapons_default[i] .. "." .. option, value)
-    end
-end
-
-local function RunAimbotLogic(lp)
-    if not lp or not lp:IsAlive() or not gui_get("lbot.master") or not IsGameInForeground() then
-        if pressed_key then SimulateKey(pressed_key, false); pressed_key = nil end
+local function Auto_AntiSpread()
+    if not v.anti_vac:GetValue() then
+        last_mode = nil
         return
     end
 
-    UpdateStateIfChanged("autofire", switzer_vars.aftoggler:GetValue(), function(v) gui_set("lbot.trg.autofire", v) end)
-    UpdateStateIfChanged("autowall", switzer_vars.aptoggler:GetValue(), function(v) SetAllWeaponsOption("autowall", v and 1 or 0) end)
-    UpdateStateIfChanged("smoke", switzer_vars.smktoggle:GetValue(), function(v) SetAllWeaponsOption("smoke", v and 1 or 0) end)
-    UpdateStateIfChanged("nospread", switzer_vars.nstoggler:GetValue(), function(v) gui_set("lbot.trg.weapon.shared.accuracy.antispread", v) end)
+    local lp = entities.GetLocalPlayer()
+    if not lp or not lp:IsAlive() then
+        return
+    end
 
-    local aimkey = gui_get("lbot.aim.key")
-    if aimkey and aimkey ~= 0 and switzer_vars.aftoggler:GetValue() then
-        if pressed_key ~= aimkey then
-            if pressed_key then SimulateKey(pressed_key, false) end
-            SimulateKey(aimkey, true)
-            pressed_key = aimkey
-        end
-    elseif pressed_key then
-        SimulateKey(pressed_key, false)
-        pressed_key = nil
+    local flags = lp:GetFieldInt("m_fFlags")
+    local AIR_FLAGS = flags == 65664 or flags == 65666 or flags == 65668 or flags == 65670
+
+    local wid = lp:GetWeaponID()
+    local is_scoped_weapon = wid ~= nil and scoped_weapons[wid] == true
+    local unscoped_sniper = is_scoped_weapon and (lp:GetFieldInt("m_bIsScoped") ~= 1)
+
+    local mode = (AIR_FLAGS or unscoped_sniper) and 0 or 1
+
+    if mode ~= last_mode then
+        set_antispread(mode)
+        last_mode = mode
     end
 end
 
-local function UpdateViewModel(lp)
-    if not lp then return end
-    local is_custom = switzer_vars.custom_view:GetValue()
-    
-    UpdateStateIfChanged("view_x", is_custom and switzer_vars.SLIDER_VIEWX:GetValue() or xview, function(v) client.SetConVar("viewmodel_offset_x", v, true) end)
-    UpdateStateIfChanged("view_y", is_custom and switzer_vars.SLIDER_VIEWY:GetValue() or yview, function(v) client.SetConVar("viewmodel_offset_y", v, true) end)
-    UpdateStateIfChanged("view_z", is_custom and switzer_vars.SLIDER_VIEWZ:GetValue() or zview, function(v) client.SetConVar("viewmodel_offset_z", v, true) end)
-end
-
-local function UpdateMenuVisibility()
-    if user.title ~= "Administrator" and not CACHE["admin_lock"] then
-        switzer_vars.switzer_mark_dev:SetValue(true)
-        switzer_vars.switzer_mark_dev:SetInvisible(true)
-        CACHE["admin_lock"] = true
-    end
-
-    local current_tab = switzer_ui.SWITZER_TABS:GetValue()
-    local mark_dev_active = switzer_vars.switzer_mark_dev:GetValue()
-    local view_active = switzer_vars.custom_view:GetValue()
-
-    if CACHE["menu_tab"] ~= current_tab or CACHE["menu_dev"] ~= mark_dev_active or CACHE["menu_view"] ~= view_active then
-        switzer_vars.switzer_mark:SetInvisible(not mark_dev_active)
-        switzer_vars.sw_mode_water:SetInvisible(not mark_dev_active)
-        switzer_ui.SWITZER_WT:SetInvisible(not mark_dev_active)
-        
-        switzer_ui.aim_general:SetInvisible(current_tab ~= 1)
-        switzer_ui.SWITZER_MISC:SetInvisible(current_tab ~= 2)
-        switzer_ui.contact_lua:SetInvisible(current_tab ~= 0)
-        
-        switzer_vars.SLIDER_VIEWX:SetInvisible(not view_active)
-        switzer_vars.SLIDER_VIEWY:SetInvisible(not view_active)
-        switzer_vars.SLIDER_VIEWZ:SetInvisible(not view_active)
-        
-        CACHE["menu_tab"], CACHE["menu_dev"], CACHE["menu_view"] = current_tab, mark_dev_active, view_active
-    end
-end
-
-local cached_watermark_text = ""
-
-local function DrawWatermark()
-    if not switzer_vars.switzer_mark_dev:GetValue() then return end
-    
-    local cur_uid = switzer_vars.switzer_mark_uid:GetValue()
-    local cur_build = switzer_vars.switzer_mark_build:GetValue()
-    local modern = switzer_vars.sw_mode_water:GetValue() == 1
-
-    if CACHE["wt_uid"] ~= cur_uid or CACHE["wt_build"] ~= cur_build then
-        cached_watermark_text = "SwitzerHook | " .. user.name
-        if cur_uid then cached_watermark_text = cached_watermark_text .. " | Uid: " .. user.id end
-        if cur_build then cached_watermark_text = cached_watermark_text .. " | " .. user.build end
-        CACHE["wt_uid"], CACHE["wt_build"] = cur_uid, cur_build
-    end
-
-    draw.SetFont(fonts.Water)
-    local w, h = draw.GetTextSize(cached_watermark_text)
-    local wp, hp = modern and 20 or 10, modern and 15 or 10
-    local screen_x, screen_y = draw.GetScreenSize()
-    
-    local start_x = switzer_vars.switzer_mark:GetValue() == 0 and 0 or (screen_x - (wp + w) - (modern and 3 or 12))
-    local start_y = screen_y * (modern and 0.0050 or 0.0130)
-
-    local bg_r, bg_g, bg_b, bg_a = switzer_vars.SWT_COLORBG:GetValue()
-    local r_left, r_right = start_x + (modern and 13 or 7), start_x + (wp + w) + (modern and 0 or 5)
-    
-    draw.Color(bg_r, bg_g, bg_b, bg_a)
-    draw.FilledRect(r_left, start_y, r_right, start_y - 5 + h + hp + (modern and 0 or 7))
-    
-    draw.Color(255, 255, 255, 255)
-    draw.Text(start_x + wp / 2 + 6, start_y + hp / 2 - (modern and 3 or 1), cached_watermark_text)
-    
-    local r, g, b, a = switzer_vars.SWT_COLOR:GetValue()
-    draw.Color(r, g, b, a)
-    draw.FilledRect(r_left, start_y, r_right, start_y + (modern and 1 or -4))
-end
-
-callbacks.Register("Draw", function()
-    DrawWatermark()
-    UpdateMenuVisibility()
-end)
+callbacks.Register("CreateMove", "Auto_AntiSpread", Auto_AntiSpread)
 
 callbacks.Register("CreateMove", function()
     local lp = entities.GetLocalPlayer()
-    UpdateViewModel(lp)
-    RunAimbotLogic(lp)
+    if not lp then return end
+
+    local custom = v.view:GetValue()
+    if Changed("vx", custom and v.vx:GetValue() or xview) then client.SetConVar("viewmodel_offset_x", CACHE.vx, true) end
+    if Changed("vy", custom and v.vy:GetValue() or yview) then client.SetConVar("viewmodel_offset_y", CACHE.vy, true) end
+    if Changed("vz", custom and v.vz:GetValue() or zview) then client.SetConVar("viewmodel_offset_z", CACHE.vz, true) end
+
+    if not lp:IsAlive() or not gui_get("lbot.master") then return end
+
+    if Changed("aw", v.aw:GetValue()) then
+        local val = CACHE.aw and 1 or 0
+        SetWeapons(WEAPONS_ALL, "lbot.weapon.vis.%s.autowall", val)
+        SetWeapons(WEAPONS_ALL, "lbot.trg.vis.%s.autowall", val)
+    end
+
+    if Changed("smk", v.smk:GetValue()) then
+        local val = CACHE.smk and 1 or 0
+        SetWeapons(WEAPONS_ALL, "lbot.weapon.vis.%s.smoke", val)
+        SetWeapons(WEAPONS_ALL, "lbot.trg.vis.%s.smoke", val)
+    end
+
+    if Changed("reactiontime", v.reactiontime:GetValue()) then
+        SetWeapons(WEAPONS_ALL, "lbot.trg.weapon.%s.reactiontime", CACHE.reactiontime)
+    end
 end)
-
-local RenderIndicator = (function()
-    local font = {}
-    for scale, size in pairs {[1]=26, [1.25]=37, [1.5]=44, [1.75]=51, [2]=59} do
-        font[scale] = {draw.CreateFont("Calibri Bold", size), size}
-    end
-    local indicators = {}
-    callbacks.Register("Draw", function() indicators = {} end)
-
-    return function(r, g, b, a, ...)
-        local _, sh = draw.GetScreenSize()
-        local y = sh - 350
-        draw.SetFont(font[1][1])
-        local text = table.concat {...}
-        local _, th = draw.GetTextSize(text)
-        local offset = 38 * #indicators
-        table.insert(indicators, true)
-        draw.Color(r, g, b, a)
-        draw.TextShadow(26, math.floor(y - offset + (26 - th) * 0.5), text)
-    end
-end)()
-
-xpcall(function()
-    switzer_vars.DEFAULT_INDICATORS = gui.Multibox(switzer_ui.aim_general, "Choose your indicators")
-    local trg_delay_enable = gui.Checkbox(switzer_vars.DEFAULT_INDICATORS, "deft_dly_trg", "Trigger Delay", false)
-    local trg_delay_color = gui.ColorPicker(trg_delay_enable, "deft_dly_trg_clr", "Color", 255, 255, 255, 255)
-    local chk_smk = gui.Checkbox(switzer_vars.DEFAULT_INDICATORS, "deft_smk", "Through Smoke", false)
-    local chk_smk_color = gui.ColorPicker(chk_smk, "deft_smk_clr", "Color", 255, 255, 255, 255)
-    local af_enable = gui.Checkbox(switzer_vars.DEFAULT_INDICATORS, "deft_af", "Automatic Fire", false)
-    local af_color = gui.ColorPicker(af_enable, "deft_af_clr", "Color", 150, 200, 60, 255)
-    local chk_aw = gui.Checkbox(switzer_vars.DEFAULT_INDICATORS, "deft_ap", "Through Wall", false)
-    local chk_aw_color = gui.ColorPicker(chk_aw, "deft_ap_clr", "Color", 150, 200, 60, 255)
-
-    callbacks.Register("Draw", function()
-        local lp = entities.GetLocalPlayer()
-        if not lp or not lp:IsAlive() or not gui_get("lbot.master") then return end
-
-        if chk_aw:GetValue() and switzer_vars.aptoggler:GetValue() then
-            local r, g, b, a = chk_aw_color:GetValue()
-            RenderIndicator(r, g, b, a, "AW")
-        end
-        if af_enable:GetValue() and gui_get("lbot.trg.enable") and switzer_vars.aftoggler:GetValue() then
-            local r, g, b, a = af_color:GetValue()
-            RenderIndicator(r, g, b, a, "AF")
-        end
-
-        local delay = switzer_vars.SLIDER_DLY_TGR:GetValue()
-        UpdateStateIfChanged("trg_delay", delay, function(v)
-            for i = 1, #weapons_default do gui_set("lbot.trg.weapon." .. weapons_default[i] .. ".delay", v) end
-        end)
-
-        if trg_delay_enable:GetValue() then
-            local r, g, b, a = trg_delay_color:GetValue()
-            RenderIndicator(r, g, b, a, delay, "ms")
-        end
-
-        if chk_smk:GetValue() and switzer_vars.smktoggle:GetValue() then
-            local r, g, b, a = chk_smk_color:GetValue()
-            RenderIndicator(r, g, b, a, "TS")
-        end
-    end)
-end, print)
 
 callbacks.Register("Unload", function()
     client.SetConVar("viewmodel_offset_x", xview, true)
     client.SetConVar("viewmodel_offset_y", yview, true)
     client.SetConVar("viewmodel_offset_z", zview, true)
-
-    if pressed_key then SimulateKey(pressed_key, false) end
 end)
