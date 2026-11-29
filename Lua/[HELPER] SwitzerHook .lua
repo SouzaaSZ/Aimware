@@ -2,35 +2,36 @@ local function CheckForUpdates()
     print("[SwitzerHook] Checking for updates from GitHub...")
     local script_url = "https://raw.githubusercontent.com/SouzaaSZ/Aimware/refs/heads/main/Lua/%5BHELPER%5D%20SwitzerHook%20.lua"
     local remote_code = http.Get(script_url)
-    
+
     if remote_code and remote_code ~= "" then
         local current_file = GetScriptName()
         local local_code = file.Read(current_file)
-        
+
         local safe_remote = remote_code:gsub("\r", "")
         local safe_local = local_code and local_code:gsub("\r", "") or ""
-        
+
         if safe_local ~= safe_remote then
             file.Write(current_file, remote_code)
             print("[SwitzerHook] Auto-update detected and downloaded!")
             print("[SwitzerHook] Please Unload and Load the script again to apply changes.")
-            return true 
+            return true
         end
     end
-    
+
     print("[SwitzerHook] Script is up to date! Loading SwitzerHook...")
-    return false 
+    return false
 end
 
 if CheckForUpdates() then
-    return 
+    return
 end
 
+-- Constants & Config
 local gui_get, gui_set = gui.GetValue, gui.SetValue
-local WEAPONS_ALL = {"asniper", "hpistol", "lmg", "pistol", "rifle", "scout", "smg", "shotgun", "sniper", "zeus", "shared"}
-local WEAPONS_SPREAD = {"asniper", "hpistol", "lmg", "pistol", "rifle", "scout", "smg", "shotgun", "sniper", "shared"}
-local scoped_weapons = {
-    [9] = true,  -- AWP
+local WEAPONS_ALL = {"asniper", "hpistol", "lmg", "pistol", "rifle", "scout", "smg", "shotgun", "sniper", "shared"}
+local AIR_FLAGS = {[65664] = true, [65666] = true, [65668] = true, [65670] = true}
+local SCOPED_WEAPONS = {
+    [9]  = true, -- AWP
     [11] = true, -- G3SG1
     [38] = true, -- SCAR-20
     [40] = true  -- SSG 08
@@ -49,7 +50,10 @@ local user = ({
 })[uid] or {name = cheat.GetUserName(), title = "User", register = "N/A", id = uid, build = "Live"}
 
 local CACHE, ui, v = {}, {}, {}
+local disconnected = false
+local wt_text = ""
 
+-- Helpers
 local function Changed(key, val)
     if CACHE[key] == val then return false end
     CACHE[key] = val
@@ -69,8 +73,7 @@ local function DrawInd(sy, idx, clr, text)
     return idx + 1
 end
 
-----------
-
+-- Menu
 ui.root = gui.Reference("Miscellaneous", "Features")
 
 ui.sep = gui.Text(ui.root, " ")
@@ -102,6 +105,9 @@ v.ind_aw = gui.Checkbox(v.ind_box, "deft_ap", "Through Wall", false)
 v.ind_aw_c = gui.ColorPicker(v.ind_aw, "deft_ap_clr", "Color", 150, 200, 60, 255)
 
 -- Miscellaneous
+v.auto_dc = gui.Checkbox(ui.root, "check_disconnect", "Auto-Disconnect Match", false)
+v.auto_dc:SetDescription("Automatically disconnect at the end of matches.")
+
 v.mark_dev = gui.Checkbox(ui.root, "mark_switzer_dev", "Watermark", true)
 v.wt_mode = gui.Combobox(ui.root, "water_mode_sw", "Watermark UI", "Old", "Modern")
 v.wt_pos = gui.Combobox(ui.root, "mark_switzer", "Watermark Position", "Left", "Right")
@@ -121,9 +127,28 @@ if not is_admin then
     v.mark_dev:SetValue(true)
 end
 
-local wt_text = ""
+-- Event Listeners
+client.AllowListener("cs_win_panel_match")
+client.AllowListener("round_announce_match_start")
+client.AllowListener("game_newmap")
 
-callbacks.Register("Draw", function()
+-- Callbacks
+callbacks.Register("FireGameEvent", "Switzer_AutoDisconnect", function(event)
+    if not event then return end
+    local name = event:GetName()
+
+    if name == "round_announce_match_start" or name == "game_newmap" then
+        disconnected = false
+        return
+    end
+
+    if name == "cs_win_panel_match" and not disconnected and v.auto_dc:GetValue() then
+        disconnected = true
+        client.Command("disconnect", true)
+    end
+end)
+
+callbacks.Register("Draw", "Switzer_Draw", function()
     local tab, dev, view = ui.tabs:GetValue(), v.mark_dev:GetValue(), v.view:GetValue()
     if Changed("menu", tab * 4 + (dev and 2 or 0) + (view and 1 or 0)) then
         local is_gen, is_aim, is_misc = tab == 0, tab == 1, tab == 2
@@ -138,6 +163,7 @@ callbacks.Register("Draw", function()
         v.reactiontime:SetInvisible(not is_aim)
         v.ind_box:SetInvisible(not is_aim)
 
+        v.auto_dc:SetInvisible(not is_misc)
         v.mark_dev:SetInvisible(not is_misc or not is_admin)
         v.wt_mode:SetInvisible(not is_misc or not dev)
         v.wt_pos:SetInvisible(not is_misc or not dev)
@@ -185,43 +211,7 @@ callbacks.Register("Draw", function()
     if v.ind_smk:GetValue() and v.smk:GetValue() then idx = DrawInd(sy, idx, v.ind_smk_c, "TS") end
 end)
 
-local last_mode = nil
-
-local function set_antispread(value)
-    for i = 1, #WEAPONS_SPREAD do
-        pcall(gui.SetValue, "lbot.trg.weapon." .. WEAPONS_SPREAD[i] .. ".antispreadtype", value)
-    end
-end
-
-local function Auto_AntiSpread()
-    if not v.anti_vac:GetValue() then
-        last_mode = nil
-        return
-    end
-
-    local lp = entities.GetLocalPlayer()
-    if not lp or not lp:IsAlive() then
-        return
-    end
-
-    local flags = lp:GetFieldInt("m_fFlags")
-    local AIR_FLAGS = flags == 65664 or flags == 65666 or flags == 65668 or flags == 65670
-
-    local wid = lp:GetWeaponID()
-    local is_scoped_weapon = wid ~= nil and scoped_weapons[wid] == true
-    local unscoped_sniper = is_scoped_weapon and (lp:GetFieldInt("m_bIsScoped") ~= 1)
-
-    local mode = (AIR_FLAGS or unscoped_sniper) and 0 or 1
-
-    if mode ~= last_mode then
-        set_antispread(mode)
-        last_mode = mode
-    end
-end
-
-callbacks.Register("CreateMove", "Auto_AntiSpread", Auto_AntiSpread)
-
-callbacks.Register("CreateMove", function()
+callbacks.Register("CreateMove", "Switzer_CreateMove", function()
     local lp = entities.GetLocalPlayer()
     if not lp then return end
 
@@ -229,6 +219,19 @@ callbacks.Register("CreateMove", function()
     if Changed("vx", custom and v.vx:GetValue() or xview) then client.SetConVar("viewmodel_offset_x", CACHE.vx, true) end
     if Changed("vy", custom and v.vy:GetValue() or yview) then client.SetConVar("viewmodel_offset_y", CACHE.vy, true) end
     if Changed("vz", custom and v.vz:GetValue() or zview) then client.SetConVar("viewmodel_offset_z", CACHE.vz, true) end
+
+    if not v.anti_vac:GetValue() then
+        CACHE.antispread = nil
+    elseif lp:IsAlive() then
+        local in_air = AIR_FLAGS[lp:GetFieldInt("m_fFlags")] == true
+        local wid = lp:GetWeaponID()
+        local unscoped_sniper = (wid ~= nil and SCOPED_WEAPONS[wid] == true) and (lp:GetFieldInt("m_bIsScoped") ~= 1)
+        local mode = (in_air or unscoped_sniper) and 0 or 1
+
+        if Changed("antispread", mode) then
+            SetWeapons(WEAPONS_ALL, "lbot.trg.weapon.%s.antispreadtype", mode)
+        end
+    end
 
     if not lp:IsAlive() or not gui_get("lbot.master") then return end
 
@@ -249,7 +252,7 @@ callbacks.Register("CreateMove", function()
     end
 end)
 
-callbacks.Register("Unload", function()
+callbacks.Register("Unload", "Switzer_Unload", function()
     client.SetConVar("viewmodel_offset_x", xview, true)
     client.SetConVar("viewmodel_offset_y", yview, true)
     client.SetConVar("viewmodel_offset_z", zview, true)
