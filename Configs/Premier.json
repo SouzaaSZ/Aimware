@@ -8,9 +8,9 @@ adv.theme "Dark"
 bind 20 20
 con 100 100
 esp.enemy.ammo.anchor 1
-esp.enemy.ammo.clr1 129 104 89 255
-esp.enemy.ammo.clr2 129 104 89 255
-esp.enemy.ammo.enable "On"
+esp.enemy.ammo.clr1 80 140 200 230
+esp.enemy.ammo.clr2 80 140 200 230
+esp.enemy.ammo.enable "Off"
 esp.enemy.armor.anchor 3
 esp.enemy.armor.clr1 255 255 255 255
 esp.enemy.armor.enable "On"
@@ -18,14 +18,14 @@ esp.enemy.attachments.occluded "Off"
 esp.enemy.attachments.occluded.clr 255 255 255 255
 esp.enemy.attachments.visible "Off"
 esp.enemy.attachments.visible.clr 255 255 255 255
-esp.enemy.backtrack.occluded "Flat"
+esp.enemy.backtrack.occluded "Off"
 esp.enemy.backtrack.occluded.clr 119 103 100 119
-esp.enemy.backtrack.visible "Flat"
+esp.enemy.backtrack.visible "Off"
 esp.enemy.backtrack.visible.clr 119 103 100 119
 esp.enemy.barrel.clr1 222 32 18 255
 esp.enemy.barrel.clr2 255 255 255 50
 esp.enemy.barrel.enable "Off"
-esp.enemy.box.clr1 219 208 254 255
+esp.enemy.box.clr1 255 255 255 130
 esp.enemy.box.enable "Off"
 esp.enemy.box.precision "Off"
 esp.enemy.box.style "Thin Line"
@@ -49,16 +49,16 @@ esp.enemy.flags.scoped "On"
 esp.enemy.flags.scoped.clr 161 229 255 210
 esp.enemy.health.anchor 2
 esp.enemy.health.bar "On"
-esp.enemy.health.bar.clr1 180 162 149 255
-esp.enemy.health.bar.clr2 180 162 149 255
+esp.enemy.health.bar.clr1 148 173 255 255
+esp.enemy.health.bar.clr2 148 173 255 255
 esp.enemy.health.enable "On"
 esp.enemy.health.num "On"
 esp.enemy.model.glow "On"
-esp.enemy.model.glow.clr 119 103 100 37
-esp.enemy.model.occluded "Flat"
-esp.enemy.model.occluded.clr 0 0 0 255
-esp.enemy.model.visible "Flat"
-esp.enemy.model.visible.clr 219 208 254 197
+esp.enemy.model.glow.clr 116 148 255 27
+esp.enemy.model.occluded "Glow"
+esp.enemy.model.occluded.clr 46 48 53 5
+esp.enemy.model.visible "Glow"
+esp.enemy.model.visible.clr 174 193 255 7
 esp.enemy.money.anchor 3
 esp.enemy.money.clr1 150 200 60 255
 esp.enemy.money.enable "Off"
@@ -67,17 +67,17 @@ esp.enemy.name.clr1 255 255 255 200
 esp.enemy.name.enable "On"
 esp.enemy.ping.anchor 3
 esp.enemy.ping.clr1 253 114 10 255
-esp.enemy.ping.enable "On"
+esp.enemy.ping.enable "Off"
 esp.enemy.ragdoll.occluded "Off"
 esp.enemy.ragdoll.occluded.clr 255 255 255 255
-esp.enemy.ragdoll.visible "Flat"
-esp.enemy.ragdoll.visible.clr 219 208 254 197
+esp.enemy.ragdoll.visible "Off"
+esp.enemy.ragdoll.visible.clr 255 255 255 255
 esp.enemy.shot.occluded "Off"
 esp.enemy.shot.occluded.clr 219 208 254 121
 esp.enemy.shot.visible "Off"
 esp.enemy.shot.visible.clr 219 208 254 121
-esp.enemy.skeleton.clr1 119 103 100 75
-esp.enemy.skeleton.enable "On"
+esp.enemy.skeleton.clr1 255 255 177 255
+esp.enemy.skeleton.enable "Off"
 esp.enemy.weapon.anchor 1
 esp.enemy.weapon.clr1 255 255 255 255
 esp.enemy.weapon.clr2 255 255 255 255
@@ -128,7 +128,7 @@ esp.team.flags.hasc4.clr 255 0 50 210
 esp.team.flags.hasdefuser "Off"
 esp.team.flags.hasdefuser.clr 255 255 255 210
 esp.team.flags.pin "Off"
-esp.team.flags.pin.clr 161 229 255 210
+esp.team.flags.pin.clr 255 0 50 210
 esp.team.flags.planting "Off"
 esp.team.flags.planting.clr 255 0 50 210
 esp.team.flags.reloading "Off"
@@ -192,7 +192,7 @@ esp.weapon.nades.timer "On"
 esp.weapon.name.anchor 0
 esp.weapon.name.clr1 255 255 255 255
 esp.weapon.name.enable "On"
-esp.weapon.name.style "Name"
+esp.weapon.name.style "Icon"
 inv.master "On"
 lbot.aim.autoaun "Off"
 lbot.aim.autopistol 0
@@ -271,99 +271,99 @@ lbot.trg.hitbox.zeus.hitbox 1 1 1 1 1 1 1 1
 lbot.trg.hitbox.zeus.mindamage 100
 lbot.trg.key 0
 lbot.trg.knifetrigger "On"
-lbot.trg.vis "Shared"
+lbot.trg.vis "Zeus"
 lbot.trg.vis.asniper.autowall "Off"
-lbot.trg.vis.asniper.smoke "On"
+lbot.trg.vis.asniper.smoke "Off"
 lbot.trg.vis.hpistol.autowall "Off"
-lbot.trg.vis.hpistol.smoke "On"
+lbot.trg.vis.hpistol.smoke "Off"
 lbot.trg.vis.lmg.autowall "Off"
-lbot.trg.vis.lmg.smoke "On"
+lbot.trg.vis.lmg.smoke "Off"
 lbot.trg.vis.pistol.autowall "Off"
-lbot.trg.vis.pistol.smoke "On"
+lbot.trg.vis.pistol.smoke "Off"
 lbot.trg.vis.rifle.autowall "Off"
-lbot.trg.vis.rifle.smoke "On"
+lbot.trg.vis.rifle.smoke "Off"
 lbot.trg.vis.scout.autowall "Off"
-lbot.trg.vis.scout.smoke "On"
+lbot.trg.vis.scout.smoke "Off"
 lbot.trg.vis.shared.autowall "Off"
-lbot.trg.vis.shared.smoke "On"
+lbot.trg.vis.shared.smoke "Off"
 lbot.trg.vis.shotgun.autowall "Off"
-lbot.trg.vis.shotgun.smoke "On"
+lbot.trg.vis.shotgun.smoke "Off"
 lbot.trg.vis.smg.autowall "Off"
-lbot.trg.vis.smg.smoke "On"
+lbot.trg.vis.smg.smoke "Off"
 lbot.trg.vis.sniper.autowall "Off"
-lbot.trg.vis.sniper.smoke "On"
+lbot.trg.vis.sniper.smoke "Off"
 lbot.trg.vis.zeus.autowall "Off"
-lbot.trg.vis.zeus.smoke "On"
+lbot.trg.vis.zeus.smoke "Off"
 lbot.trg.weapon "Zeus"
 lbot.trg.weapon.asniper.accuracy.antirecoil "On"
-lbot.trg.weapon.asniper.antispreadtype "No-Spread"
+lbot.trg.weapon.asniper.antispreadtype "Seed"
 lbot.trg.weapon.asniper.backtrack 0
 lbot.trg.weapon.asniper.burst 0
 lbot.trg.weapon.asniper.delay 0
-lbot.trg.weapon.asniper.hitchance 33
+lbot.trg.weapon.asniper.hitchance 55
 lbot.trg.weapon.asniper.reactiontime 210
 lbot.trg.weapon.hpistol.accuracy.antirecoil "On"
-lbot.trg.weapon.hpistol.antispreadtype "No-Spread"
+lbot.trg.weapon.hpistol.antispreadtype "Seed"
 lbot.trg.weapon.hpistol.backtrack 0
 lbot.trg.weapon.hpistol.burst 0
 lbot.trg.weapon.hpistol.delay 0
 lbot.trg.weapon.hpistol.hitchance 60
 lbot.trg.weapon.hpistol.reactiontime 210
 lbot.trg.weapon.lmg.accuracy.antirecoil "On"
-lbot.trg.weapon.lmg.antispreadtype "No-Spread"
+lbot.trg.weapon.lmg.antispreadtype "Seed"
 lbot.trg.weapon.lmg.backtrack 0
 lbot.trg.weapon.lmg.burst 0
 lbot.trg.weapon.lmg.delay 0
 lbot.trg.weapon.lmg.hitchance 15
 lbot.trg.weapon.lmg.reactiontime 210
 lbot.trg.weapon.pistol.accuracy.antirecoil "On"
-lbot.trg.weapon.pistol.antispreadtype "No-Spread"
+lbot.trg.weapon.pistol.antispreadtype "Seed"
 lbot.trg.weapon.pistol.backtrack 0
 lbot.trg.weapon.pistol.burst 0
 lbot.trg.weapon.pistol.delay 0
 lbot.trg.weapon.pistol.hitchance 40
 lbot.trg.weapon.pistol.reactiontime 210
 lbot.trg.weapon.rifle.accuracy.antirecoil "On"
-lbot.trg.weapon.rifle.antispreadtype "No-Spread"
+lbot.trg.weapon.rifle.antispreadtype "Seed"
 lbot.trg.weapon.rifle.backtrack 0
 lbot.trg.weapon.rifle.burst 0
 lbot.trg.weapon.rifle.delay 0
 lbot.trg.weapon.rifle.hitchance 45
 lbot.trg.weapon.rifle.reactiontime 210
 lbot.trg.weapon.scout.accuracy.antirecoil "On"
-lbot.trg.weapon.scout.antispreadtype "No-Spread"
+lbot.trg.weapon.scout.antispreadtype "Seed"
 lbot.trg.weapon.scout.backtrack 0
 lbot.trg.weapon.scout.burst 0
 lbot.trg.weapon.scout.delay 0
-lbot.trg.weapon.scout.hitchance 27
+lbot.trg.weapon.scout.hitchance 77
 lbot.trg.weapon.scout.reactiontime 210
 lbot.trg.weapon.shared.accuracy.antirecoil "On"
-lbot.trg.weapon.shared.antispreadtype "No-Spread"
+lbot.trg.weapon.shared.antispreadtype "Seed"
 lbot.trg.weapon.shared.backtrack 0
 lbot.trg.weapon.shared.burst 0
 lbot.trg.weapon.shared.delay 0
 lbot.trg.weapon.shared.hitchance 0
 lbot.trg.weapon.shared.reactiontime 210
 lbot.trg.weapon.shotgun.accuracy.antirecoil "On"
-lbot.trg.weapon.shotgun.antispreadtype "No-Spread"
+lbot.trg.weapon.shotgun.antispreadtype "Seed"
 lbot.trg.weapon.shotgun.backtrack 0
 lbot.trg.weapon.shotgun.burst 0
 lbot.trg.weapon.shotgun.delay 0
 lbot.trg.weapon.shotgun.hitchance 20
 lbot.trg.weapon.shotgun.reactiontime 210
 lbot.trg.weapon.smg.accuracy.antirecoil "On"
-lbot.trg.weapon.smg.antispreadtype "No-Spread"
+lbot.trg.weapon.smg.antispreadtype "Seed"
 lbot.trg.weapon.smg.backtrack 0
 lbot.trg.weapon.smg.burst 0
 lbot.trg.weapon.smg.delay 0
 lbot.trg.weapon.smg.hitchance 20
 lbot.trg.weapon.smg.reactiontime 210
 lbot.trg.weapon.sniper.accuracy.antirecoil "On"
-lbot.trg.weapon.sniper.antispreadtype "No-Spread"
+lbot.trg.weapon.sniper.antispreadtype "Seed"
 lbot.trg.weapon.sniper.backtrack 0
 lbot.trg.weapon.sniper.burst 0
 lbot.trg.weapon.sniper.delay 0
-lbot.trg.weapon.sniper.hitchance 30
+lbot.trg.weapon.sniper.hitchance 75
 lbot.trg.weapon.sniper.reactiontime 210
 lbot.trg.weapon.zeus.accuracy.antirecoil "On"
 lbot.trg.weapon.zeus.antispreadtype "No-Spread"
@@ -529,37 +529,38 @@ lbot.weapon.target.zeus.maxfov 5
 lbot.weapon.target.zeus.minfov 0
 lbot.weapon.target.zeus.nst "Off"
 lbot.weapon.target.zeus.tsd 0
-lbot.weapon.vis "Shared"
+lbot.weapon.vis "Zeus"
 lbot.weapon.vis.asniper.autowall "Off"
-lbot.weapon.vis.asniper.smoke "On"
+lbot.weapon.vis.asniper.smoke "Off"
 lbot.weapon.vis.hpistol.autowall "Off"
-lbot.weapon.vis.hpistol.smoke "On"
+lbot.weapon.vis.hpistol.smoke "Off"
 lbot.weapon.vis.lmg.autowall "Off"
-lbot.weapon.vis.lmg.smoke "On"
+lbot.weapon.vis.lmg.smoke "Off"
 lbot.weapon.vis.pistol.autowall "Off"
-lbot.weapon.vis.pistol.smoke "On"
+lbot.weapon.vis.pistol.smoke "Off"
 lbot.weapon.vis.rifle.autowall "Off"
-lbot.weapon.vis.rifle.smoke "On"
+lbot.weapon.vis.rifle.smoke "Off"
 lbot.weapon.vis.scout.autowall "Off"
-lbot.weapon.vis.scout.smoke "On"
+lbot.weapon.vis.scout.smoke "Off"
 lbot.weapon.vis.shared.autowall "Off"
-lbot.weapon.vis.shared.smoke "On"
+lbot.weapon.vis.shared.smoke "Off"
 lbot.weapon.vis.shotgun.autowall "Off"
-lbot.weapon.vis.shotgun.smoke "On"
+lbot.weapon.vis.shotgun.smoke "Off"
 lbot.weapon.vis.smg.autowall "Off"
-lbot.weapon.vis.smg.smoke "On"
+lbot.weapon.vis.smg.smoke "Off"
 lbot.weapon.vis.sniper.autowall "Off"
-lbot.weapon.vis.sniper.smoke "On"
+lbot.weapon.vis.sniper.smoke "Off"
 lbot.weapon.vis.zeus.autowall "Off"
-lbot.weapon.vis.zeus.smoke "On"
+lbot.weapon.vis.zeus.smoke "Off"
 lua.savecfg "Off"
-menu 854 104
+menu 431 60
 misc.DLY_TGR_SLIDER 210
+misc.KILL_DELAY_SLIDER 3
 misc.TABS_SWITZER "Aimbot/Indicators"
-misc.VIEWX_SLIDER 2.5
-misc.VIEWY_SLIDER -2
+misc.VIEWX_SLIDER -2
+misc.VIEWY_SLIDER -1.2
 misc.VIEWZ_SLIDER -2
-misc.VIEW_CUSTOM "Off"
+misc.VIEW_CUSTOM "On"
 misc.antiobs "Off"
 misc.ap_toggler "Off"
 misc.autoaccept "On"
@@ -568,14 +569,19 @@ misc.autostrafe "On"
 misc.autostrafe.airstrafespeed 0
 misc.autostrafe.strafeboost 0
 misc.chatspam "Off"
-misc.check_antispread_state "On"
 misc.check_disconnect "Off"
-misc.deft_ap "Off"
-misc.deft_ap.deft_ap_clr 150 200 60 255
-misc.deft_dly_trg "Off"
-misc.deft_dly_trg.deft_dly_trg_clr 255 255 255 255
-misc.deft_smk "Off"
-misc.deft_smk.deft_smk_clr 255 255 255 255
+misc.deft_ap "On"
+misc.deft_ap.deft_ap_clr 148 173 255 255
+misc.deft_ind_bg_clr 28 28 28 115
+misc.deft_kd "On"
+misc.deft_kd.deft_kd_clr 255 190 60 255
+misc.deft_kd.deft_kd_ready_clr 150 200 60 255
+misc.deft_lethal "Off"
+misc.deft_lethal.deft_lethal_clr 235 30 30 255
+misc.deft_ns "On"
+misc.deft_sm "On"
+misc.deft_smk "On"
+misc.deft_smk.deft_smk_clr 148 173 255 255
 misc.edgejump 0
 misc.fastladder "Off"
 misc.jumpbug "Always On"
@@ -586,21 +592,22 @@ misc.log.purchases "Off"
 misc.mark_switzer "Left"
 misc.mark_switzer.COLOR_SWT 155 155 155 255
 misc.mark_switzer.COLOR_SWTBG 45 45 55 255
-misc.mark_switzer_build "On"
+misc.mark_switzer_build "Off"
 misc.mark_switzer_dev "On"
-misc.mark_switzer_uid "On"
+misc.mark_switzer_uid "Off"
 misc.master "On"
 misc.quickplant "On"
 misc.quickstop "On"
+misc.safe_nospread_mode "Seed"
 misc.securemode "On"
 misc.showspec "On"
 misc.slowkey 0
 misc.slowspeed 30
-misc.smk_toggler "On"
-misc.straightthrow "Off"
-misc.water_mode_sw "Old"
+misc.smk_toggler "Off"
+misc.straightthrow "On"
+misc.water_mode_sw "Modern"
 misc.watermark "Off"
-misc.zeus_rbot_toggle "Off"
+misc.zeus_rbot_toggle "On"
 rbot.accuracy "Shared"
 rbot.accuracy.asniper.adaptivedamage "Off"
 rbot.accuracy.asniper.autowall "On"
@@ -649,8 +656,8 @@ rbot.accuracy.zeus.mindamage 100
 rbot.antiaim.custompitch 49
 rbot.antiaim.enabled "On"
 rbot.antiaim.jitteraa "On"
-rbot.antiaim.jitteraa.jitteramount 180
-rbot.antiaim.jitteraa.jitterstyle "Pendulum"
+rbot.antiaim.jitteraa.jitteramount 33
+rbot.antiaim.jitteraa.jitterstyle "Offset"
 rbot.antiaim.jitterrange 89
 rbot.antiaim.mouseaa "Off"
 rbot.antiaim.mouseaa.allowjitter "On"
@@ -846,7 +853,7 @@ rbot.master "Off"
 rbot.refineshot "On"
 rbot.selection "Lowest Health"
 rbot.silentaim "On"
-spectators 0 421
+spectators 0 650
 world.ambiencemenu "On"
 world.bulletimpacts "Off"
 world.bulletimpacts.bulletimpactsclientclr 255 0 0 127
@@ -860,7 +867,7 @@ world.bullettracer.friendly.clr 255 0 0 80
 world.bullettracer.local "Off"
 world.bullettracer.local.clr 255 0 0 80
 world.cloudscolor "On"
-world.cloudscolor.clr 255 199 157 255
+world.cloudscolor.clr 255 255 255 255
 world.dmgindicator "Off"
 world.explosioncolor "On"
 world.explosioncolor.clr 0 105 255 0
@@ -871,12 +878,12 @@ world.fogoverride.clr 184 171 229 1
 world.fogoverride.distance 2000
 world.fogoverride.exponent 50
 world.fov 90
-world.hiteffects.marker "Off"
-world.hiteffects.sound "On"
-world.indicators.antispread "On"
-world.indicators.doubletap "On"
-world.indicators.mindmg "On"
-world.indicators.securemode "On"
+world.hiteffects.marker "On"
+world.hiteffects.sound "Off"
+world.indicators.antispread "Off"
+world.indicators.doubletap "Off"
+world.indicators.mindmg "Off"
+world.indicators.securemode "Off"
 world.inferno.enemy "On"
 world.inferno.enemy.clr 228 174 46 50
 world.inferno.friendly "Off"
@@ -889,7 +896,7 @@ world.killeffect.clr2 149 19 17 255
 world.killeffect.dissolve "On"
 world.killeffect.intensity 50
 world.lightcolor "On"
-world.lightcolor.clr 33 32 31 255
+world.lightcolor.clr 109 109 109 255
 world.master "On"
 world.muzzleflashcolor "On"
 world.muzzleflashcolor.clr 255 0 0 255
@@ -918,9 +925,9 @@ world.outofviewscale 40
 world.radar "On"
 world.recoilcrosshair "Off"
 world.recoilcrosshair.clr 30 30 30 60
-world.skybox "Default"
+world.skybox "convoy sky"
 world.skycolor "On"
-world.skycolor.clr 245 220 200 255
+world.skycolor.clr 255 255 255 255
 world.smoke "On"
 world.smoke.clr 60 180 225 80
 world.smokeoverride "Off"
@@ -932,8 +939,8 @@ world.suncolor.clr 255 255 255 255
 world.thirdperson "Off"
 world.thirdpersondist 50
 world.viewmodelfov 68
-world.visualize "On"
-world.visualize.clr 219 208 254 121
+world.visualize "Off"
+world.visualize.clr 174 193 255 125
 world.wallbanginfo.circle "Off"
 world.wallbanginfo.crosshair "Off"
 world.wallbanginfo.dmg "Off"
@@ -960,7 +967,7 @@ world.weather.snowcolor.clr2 255 255 255 255
 world.weather.snowglow "On"
 world.weather.snowintensity 100
 world.worldcolor "On"
-world.worldcolor.clr 161 147 136 255
+world.worldcolor.clr 147 147 147 255
 unbindall
 bindhold "G" rbot.accuracy.shared.mindamage "101" "1" 0
 bindtoggle "X" world.thirdperson "Off" "On" 0
@@ -983,19 +990,18 @@ alias bt_dev1 "hitscan_backtrack_only"
 alias espOff "esp.overlay.enemy.name 1; esp.overlay.enemy.health.healthbar 1; esp.chams.enemy.occluded glow"
 alias autowallOff "rbot.hitscan.mode.pistol.autowall 1; rbot.hitscan.mode.hpistol.autowall 1; rbot.hitscan.mode.smg.autowall 1; rbot.hitscan.mode.rifle.autowall 1; rbot.hitscan.mode.shotgun.autowall 1; rbot.hitscan.mode.scout.autowall 1; rbot.hitscan.mode.asniper.autowall 1; rbot.hitscan.mode.sniper.autowall 1; rbot.hitscan.mode.lmg.autowall 1; rbot.accuracy.weapOff.sniper.mindmg 100;"
 skin.clear
-skin.add "weapon_knife_skeleton" "paint: am_doppler_phase2;seed: 725;team: t;"
-skin.add "weapon_awp" "paint: awp_sovereign_flame;seed: 170;team: t;"
-skin.add "customplayer_tm_phoenix_varianth" "seed: 170;team: t;"
-skin.add "slick_gloves" "paint: slick_jaguar_white;seed: 963;team: ct;"
-skin.add "weapon_glock" "paint: aa_fade;seed: 282;team: t;"
-skin.add "weapon_deagle" "paint: cu_deag_printstream;seed: 42;"
-skin.add "weapon_usp_silencer" "paint: cu_usp_cut;seed: 962;team: ct;"
-skin.add "customplayer_ctm_diver_varianta" "seed: 468;team: ct;"
-skin.add "weapon_awp" "paint: gs_awp_gungnir;seed: 465;team: ct;"
-skin.add "weapon_ssg08" "paint: hy_ren_orange;seed: 359;color0: 103 85 102 255;color1: 61 61 61 255;color2: 61 61 61 255;color3: 103 85 102 255;"
-skin.add "weapon_revolver" "paint: aa_fade_revolver;seed: 42;"
-skin.add "weapon_knife_butterfly" "paint: aq_oiled;seed: 335;custom_seed: 335;team: ct;"
-skin.add "slick_gloves" "paint: slick_snakeskin_white;seed: 468;team: t;"
-skin.add "weapon_taser" "paint: zeus_thunder_god;seed: 468;team: t;"
-skin.add "weapon_taser" "paint: zeus_thunder_god;seed: 42;team: ct;"
+skin.add "customplayer_tm_professional_varf" "seed: 42;team: t;"
+skin.add "customplayer_ctm_st6_variantj" "seed: 468;team: ct;"
+skin.add "slick_gloves" "paint: slick_snakeskin_white;seed: 335;team: t;"
+skin.add "weapon_knife_karambit" "paint: aq_oiled_knife;seed: 605;team: t;"
+skin.add "weapon_knife_butterfly" "paint: aq_oiled_knife;seed: 717;team: ct;"
+skin.add "slick_gloves" "paint: glove_driver_brocade_flower_red;seed: 712;team: ct;"
+skin.add "weapon_scar20" "paint: gs_scar20_bloodsport;seed: 254;team: ct;"
+skin.add "weapon_glock" "paint: am_gamma_doppler_phase3_glock;seed: 289;team: t;color0: 25 42 101 255;color1: 46 67 123 255;color2: 148 192 241 255;color3: 148 192 241 255;"
+skin.add "weapon_awp" "paint: awp_queens_gambit;seed: 757;"
+skin.add "weapon_deagle" "paint: am_ddpatdense_peacock;seed: 841;"
+skin.add "weapon_revolver" "paint: gs_revolver_purple_elite;seed: 967;"
+skin.add "weapon_taser" "paint: zeus_thunder_god;seed: 377;"
+skin.add "weapon_usp_silencer" "paint: cu_usp_spitfire;seed: 42;team: ct;"
+skin.add "weapon_ssg08" "paint: ssg08_transit_white;seed: 170;"
 skin.add "" ""
